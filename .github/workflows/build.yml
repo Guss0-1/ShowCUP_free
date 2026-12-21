@@ -1,0 +1,62 @@
+name: Compilar CupSHOW Libre
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Compilar aplicación portable e instalador
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\build_installer.ps1
+          $h1 = (Get-FileHash .\CupShowLibre.exe -Algorithm SHA256).Hash
+          $h2 = (Get-FileHash .\Instalador_CupShowLibre.exe -Algorithm SHA256).Hash
+          @(
+            "$h1  CupShowLibre.exe"
+            "$h2  Instalador_CupShowLibre.exe"
+          ) | Out-File -Encoding ascii SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+
+      - name: Subir artefactos compilados
+        uses: actions/upload-artifact@v4
+        with:
+          name: CupShowLibre-Windows
+          path: |
+            CupShowLibre.exe
+            Instalador_CupShowLibre.exe
+            SHA256SUMS.txt
+
+  publish-release:
+    needs: build-windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Descargar artefactos
+        uses: actions/download-artifact@v4
+        with:
+          name: CupShowLibre-Windows
+          path: dist
+
+      - name: Publicar GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/Instalador_CupShowLibre.exe
+            dist/CupShowLibre.exe
+            dist/SHA256SUMS.txt

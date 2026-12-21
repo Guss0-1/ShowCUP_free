@@ -1,0 +1,26 @@
+# Binarios compilados (se generan con build.ps1 / build_installer.ps1 y se publican en GitHub Releases)
+*.exe
+*.dll
+*.pdb
+*.msi
+assets/app.ico
+
+# Datos locales del usuario (calibración personal, fotos subidas por QR, guardados)
+data/
+
+# Logs y temporales
+*.log
+*.tmp
+*.bak
+
+# IDEs y sistema operativo
+.vs/
+.vscode/
+.idea/
+bin/
+obj/
+*.suo
+*.user
+Thumbs.db
+Desktop.ini
+.DS_Store
